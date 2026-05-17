@@ -1,0 +1,38 @@
+<!-- formulaire-contact.html -->
+<div style="border:1px solid #E0E0E0; padding:16px; border-radius:6px; background:white; margin:16px 0;">
+  <h3>Ajouter un contact</h3>
+
+  <div>
+    <label>Nom : </label>
+    <input type="text" [(ngModel)]="nouveau.nom" placeholder="Ex: Karim Idrissi">
+  </div>
+
+  <div>
+    <label>Email : </label>
+    <input type="text" [(ngModel)]="nouveau.email" placeholder="Ex: karim@ma">
+  </div>
+
+  <div>
+    <label>Score (0-20) : </label>
+    <input type="number" [(ngModel)]="nouveau.score" min="0" max="20">
+  </div>
+
+  <div>
+    <label>Rôle : </label>
+    <select [(ngModel)]="nouveau.role">
+      <option value="admin">Admin</option>
+      <option value="user">Utilisateur</option>
+      <option value="guest">Visiteur</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Actif : </label>
+    <input type="checkbox" [(ngModel)]="nouveau.actif">
+  </div>
+
+  <button (click)="ajouter()">➕ Ajouter</button>
+
+  <!-- Aperçu en direct (démontre [(ngModel)]) -->
+  <p><small>Aperçu : {{ nouveau.nom }} — {{ nouveau.email }} — {{ nouveau.score }}/20</small></p>
+</div>

@@ -1,0 +1,153 @@
+<!-- liste-contacts.component.html -->
+<div>
+  <h2>Contacts ({{ contacts.length }})</h2>
+
+  <!-- Boutons filtre (Event Binding) -->
+  <button (click)="filtreActif = null">Tous ({{ contacts.length }})</button>
+  <button (click)="filtreActif = true">Actifs</button>
+  <button (click)="filtreActif = false">Inactifs</button>
+
+  <!-- @if : message si liste vide -->
+  @if (contactsFiltres.length === 0) {
+    <p>Aucun contact dans cette catégorie.</p>
+  }
+
+  <!-- @if / @else if / @else -->
+  @if (contacts.length > 10) {
+    <p>📈 Carnet bien rempli !</p>
+  } @else if (contacts.length > 0) {
+    <p>📈 {{ contacts.length }} contact(s) enregistré(s)</p>
+  } @else {
+    <p>📈 Le carnet est vide.</p>
+  }
+
+  <!-- @for avec variables $index, $first, $last, $even, $count -->
+  <ul>
+    @for (c of contactsFiltres; track c.email; let i = $index) {
+      <li [ngClass]="{
+            'contact-actif': c.actif,
+            'contact-inactif': !c.actif,
+            'top-score': c.score >= 16,
+            'premier-item': $first
+          }">
+        <!-- Numéro de ligne -->
+        <span>{{ i + 1 }}</span>
+        <!-- Nom et email -->
+        <strong>{{ c.nom }}</strong> — {{ c.email }}
+
+        <!-- Forme 2 : expression de classe concaténée -->
+        <span [ngClass]="'score-' + (c.score >= 16 ? 'excellent' :
+                          c.score >= 10 ? 'passable' : 'echec')">
+          {{ c.score }}/20
+        </span>
+
+        <!-- Dans le @for, après le nom -->
+        @switch (c.role) {
+          @case ('admin') {
+            <span>📈 Admin</span>
+          }
+          @case ('user') {
+            <span>📈 Utilisateur</span>
+          }
+          @case ('guest') {
+            <span>📈 Visiteur</span>
+          }
+          @default {
+            <span>❓ Rôle inconnu</span>
+          }
+        }
+
+        <!-- Indicateur actif/inactif -->
+        @if (c.actif) { <span>📈 Actif</span> }
+        @else { <span>📈 Inactif</span> }
+        <!-- Marqueur premier/dernier -->
+        @if ($first) { <small> (Premier)</small> }
+        @if ($last) { <small> (Dernier)</small> }
+      </li>
+    } @empty {
+      <li>Aucun résultat pour ce filtre.</li>
+    }
+  </ul>
+
+  <!-- Bonus : @for avec $even/$odd pour lignes alternées -->
+  <table>
+    @for (c of contacts; track c.email; let pair = $even) {
+      <tr [style.background]="pair ? '#F5F5F5' : '#FFFFFF'">
+        <td>{{ c.nom }}</td>
+        <td>{{ c.score }}/20</td>
+      </tr>
+    }
+  </table>
+
+  <!-- ===== Exercice 3 Partie C : démo des directives ===== -->
+  <h3>Démo directives</h3>
+
+  <!-- Survol jaune par défaut -->
+  <p appSurvol>Survole-moi (jaune par défaut)</p>
+
+  <!-- Survol avec couleur personnalisée -->
+  <p [appSurvol]="'lightblue'">Survole-moi (bleu clair)</p>
+
+  <!-- Couleur selon le rôle du contact -->
+  <ul>
+    @for (c of contacts; track c.email) {
+      <li [appSurvol]="c.role === 'admin' ? '#FFE0E0' : '#E0F0FF'">
+        {{ c.nom }} ({{ c.role }})
+      </li>
+    }
+  </ul>
+
+  <!-- Directive @HostBinding -->
+  <div appHighlight [isActive]="true">
+    Élément actif qui réagit au survol
+  </div>
+
+  <!-- ===== Exercice 4 Partie A : pipes built-in ===== -->
+  <h3>Pipes built-in</h3>
+  <ul>
+    @for (c of contacts; track c.email; let i = $index) {
+      <li>
+        <!-- Numéro -->
+        {{ i + 1 }}.
+        <!-- uppercase : nom en majuscules -->
+        <strong>{{ c.nom | uppercase }}</strong>
+        <!-- slice : afficher seulement les 20 premiers caractères de l'email -->
+        <em>{{ c.email | slice:0:20 }}</em>
+        <!-- Score avec number : toujours 1 décimale -->
+        Score : {{ c.score | number:'1.1-1' }}/20
+        <!-- Taux de réussite en pourcentage -->
+        ({{ c.score / 20 | percent:'1.0-0' }})
+        <!-- Date d'inscription (simulée) -->
+        {{ today | date:'dd/MM/yyyy' }}
+        <!-- Chaînage de pipes -->
+        Initiales : {{ c.nom | uppercase | slice:0:1 }}
+      </li>
+    }
+  </ul>
+
+  <!-- ===== Exercice 4 Partie B : pipe custom 'initiales' ===== -->
+  <h3>Pipe initiales</h3>
+  <ul>
+    @for (c of contacts; track c.email) {
+      <li>
+        {{ c.nom }} →
+        <!-- Séparateur par défaut : 'A.B' -->
+        <strong>{{ c.nom | initiales }}</strong>
+        <!-- Séparateur personnalisé : 'A-B' -->
+        | {{ c.nom | initiales:'-' }}
+        <!-- Chaînage avec uppercase -->
+        | {{ c.nom | initiales | uppercase }}
+      </li>
+    }
+  </ul>
+</div>
+<!-- ===== Exercice 4 Partie C : pipe custom 'mention' ===== -->
+  <h3>Pipe mention</h3>
+  <ul>
+    @for (c of contacts; track c.email) {
+      <li>
+        {{ c.nom }} — Score {{ c.score }}/20 →
+        <strong>{{ c.score | mention }}</strong>
+      </li>
+    }
+  </ul>
